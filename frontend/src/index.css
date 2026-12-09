@@ -1,0 +1,1406 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/*
+ * Design tokens. Every color, radius and shadow in the app comes from these, so the dark theme
+ * only redefines them. The light theme is the default; the dark one applies when the system
+ * prefers it (unless the header toggle chose light) or when the toggle chose dark
+ * (<html data-theme="dark">). The two dark blocks below must stay identical.
+ *
+ * Surfaces are frosted glass: --color-surface is translucent and sits on the page gradient with
+ * --glass-blur behind it. Dense, numerous items (task cards) use --color-surface-solid instead.
+ * Without backdrop-filter support, or with reduced transparency, every surface turns solid.
+ */
+:root {
+  color-scheme: light;
+
+  /* Type */
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Shape: controls use --radius, cards and panels --radius-lg, the drawer and page panels --radius-xl. */
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-full: 999px;
+
+  /* Motion (switched off by the reduced-motion rule below). */
+  --duration: 160ms;
+
+  /* Page background: a fixed gradient on <body>, two soft glows on body::before. */
+  --gradient-page: linear-gradient(135deg, #eef2ff 0%, #eff6ff 45%, #ecfeff 100%);
+  --glow-page:
+    radial-gradient(40rem 40rem at 8% -10%, rgb(99 102 241 / 14%), transparent 60%),
+    radial-gradient(36rem 36rem at 100% 110%, rgb(20 184 166 / 12%), transparent 60%);
+
+  --color-text: #1e293b;
+  --color-text-muted: #55647a;
+  /* Solid fallback behind the gradient. */
+  --color-bg: #f1f5ff;
+  /* Glass panels (header, cards, lanes, sections). */
+  --color-surface: rgb(255 255 255 / 72%);
+  /* Task cards, and every surface when glass is off. */
+  --color-surface-solid: #ffffff;
+  /* Wells inside a surface (comment bubbles, table headers). */
+  --color-surface-sunken: rgb(241 245 249 / 60%);
+  /* Modals, the drawer, menus and toasts: they sit over content, so they are more opaque. */
+  --color-surface-overlay: rgb(255 255 255 / 88%);
+  /* A faint highlight on the edge of glass. */
+  --color-glass-edge: rgb(255 255 255 / 65%);
+  --color-border: rgb(148 163 184 / 28%);
+  /* Input and select outlines: 3:1 against every surface they sit on. */
+  --color-border-input: #7a889c;
+  --color-input-bg: rgb(255 255 255 / 70%);
+  /* Small neutral chips: project keys and counts (solid, so their text contrast is fixed). */
+  --color-chip: #e9eef6;
+  /* Hover tint for ghost controls and rows. */
+  --color-hover: rgb(99 102 241 / 7%);
+  /* Secondary buttons: a light tint, white on hover. */
+  --color-button-bg: rgb(255 255 255 / 60%);
+  --color-button-hover: #ffffff;
+  /* Primary buttons (white text on the gradient). */
+  --gradient-primary: linear-gradient(135deg, #4f46e5, #7c3aed);
+  --gradient-primary-hover: linear-gradient(135deg, #4338ca, #6d28d9);
+  /* Solid stand-in for the gradient (same start color, white text passes on it). */
+  --color-primary-fill: #4f46e5;
+  --shadow-primary: 0 1px 2px rgb(79 70 229 / 20%), 0 2px 8px rgb(79 70 229 / 16%);
+  --shadow-primary-hover: 0 6px 20px rgb(79 70 229 / 28%);
+  --color-primary: #4f46e5;
+  --color-primary-hover: #4338ca;
+  /* Selected navigation items. */
+  --color-primary-subtle: #eef2ff;
+  --color-primary-border: rgb(99 102 241 / 35%);
+  --color-on-primary: #ffffff;
+  --color-link: #4f46e5;
+  /* Used sparingly: the selected tab's underline. */
+  --color-accent: #0d9488;
+  /* The brand name in the header. */
+  --gradient-brand: linear-gradient(135deg, #4f46e5, #0f766e);
+  /* Error text and borders (rose-700: 4.5:1 on glass and on the danger background). */
+  --color-danger: #be123c;
+  --color-danger-hover: #9f1239;
+  /* Filled danger (white text on it): danger buttons on hover, the overdue accent. */
+  --color-danger-solid: #e11d48;
+  --color-danger-solid-hover: #be123c;
+  --color-danger-bg: #fff1f2;
+  --color-danger-border: rgb(225 29 72 / 25%);
+  --color-success: #0f766e;
+  --color-success-bg: #f0fdfa;
+  --color-warning: #b45309;
+  --color-warning-bg: #fffbeb;
+  --color-warning-border: #fcd34d;
+  --color-focus: #6366f1;
+  --focus-halo: 0 0 0 4px rgb(99 102 241 / 25%);
+  --color-selection: rgb(99 102 241 / 22%);
+  --color-scrollbar: rgb(148 163 184 / 45%);
+  --color-backdrop: rgb(15 23 42 / 35%);
+  --backdrop-blur: blur(4px);
+  --glass-blur: blur(12px) saturate(140%);
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 4%), 0 4px 16px rgb(15 23 42 / 6%);
+  --shadow-card-hover: 0 8px 24px rgb(15 23 42 / 10%);
+  --shadow-popover: 0 12px 32px rgb(15 23 42 / 12%);
+  --shadow-overlay: 0 24px 64px rgb(15 23 42 / 18%);
+  --skeleton-base: rgb(148 163 184 / 20%);
+  --skeleton-shine: rgb(255 255 255 / 60%);
+  /* Avatars: initials on a soft indigo-to-teal fill. */
+  --gradient-avatar: linear-gradient(135deg, #e0e7ff, #ccfbf1);
+  --color-on-avatar: #3730a3;
+  --color-avatar-ring: rgb(99 102 241 / 18%);
+  /* Badges (roles, priorities): soft pastel pills. Text, background, border. */
+  --badge-purple-fg: #6d28d9;
+  --badge-purple-bg: #f5f3ff;
+  --badge-purple-border: rgb(139 92 246 / 25%);
+  --badge-blue-fg: #1d4ed8;
+  --badge-blue-bg: #eff6ff;
+  --badge-blue-border: rgb(59 130 246 / 25%);
+  --badge-green-fg: #047857;
+  --badge-green-bg: #ecfdf5;
+  --badge-green-border: rgb(16 185 129 / 25%);
+  --badge-orange-fg: #c2410c;
+  --badge-orange-bg: #fff7ed;
+  --badge-orange-border: rgb(249 115 22 / 25%);
+  --badge-rose-fg: #be123c;
+  --badge-rose-bg: #fff1f2;
+  --badge-rose-border: rgb(225 29 72 / 25%);
+  --badge-neutral-fg: #55647a;
+  --badge-neutral-bg: #f1f5f9;
+  --badge-neutral-border: rgb(148 163 184 / 30%);
+
+  /* Keyboard focus scrolled into view stays clear of the sticky header. */
+  scroll-padding-top: 5.5rem;
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  color: var(--color-text);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --gradient-page: linear-gradient(135deg, #0b1020 0%, #121a3a 50%, #0e1f2a 100%);
+    --glow-page:
+      radial-gradient(40rem 40rem at 8% -10%, rgb(99 102 241 / 18%), transparent 60%),
+      radial-gradient(36rem 36rem at 100% 110%, rgb(45 212 191 / 10%), transparent 60%);
+    --color-text: #e2e8f0;
+    --color-text-muted: #94a3b8;
+    --color-bg: #0b1020;
+    --color-surface: rgb(17 24 39 / 62%);
+    --color-surface-solid: #111827;
+    --color-surface-sunken: rgb(15 23 42 / 45%);
+    --color-surface-overlay: rgb(17 24 39 / 86%);
+    --color-glass-edge: rgb(255 255 255 / 7%);
+    --color-border: rgb(148 163 184 / 16%);
+    --color-border-input: #6b7a90;
+    --color-input-bg: rgb(15 23 42 / 45%);
+    --color-chip: #1e293b;
+    --color-hover: rgb(148 163 184 / 10%);
+    --color-button-bg: rgb(148 163 184 / 8%);
+    --color-button-hover: rgb(148 163 184 / 16%);
+    --shadow-primary: 0 1px 2px rgb(0 0 0 / 30%), 0 2px 10px rgb(79 70 229 / 25%);
+    --shadow-primary-hover: 0 6px 20px rgb(99 102 241 / 35%);
+    --color-primary: #818cf8;
+    --color-primary-hover: #a5b4fc;
+    --color-primary-subtle: rgb(99 102 241 / 18%);
+    --color-primary-border: rgb(129 140 248 / 40%);
+    --color-on-primary: #ffffff;
+    --color-link: #818cf8;
+    --color-accent: #2dd4bf;
+    --gradient-brand: linear-gradient(135deg, #a5b4fc, #5eead4);
+    --color-danger: #fb7185;
+    --color-danger-hover: #fda4af;
+    --color-danger-solid: #e11d48;
+    --color-danger-solid-hover: #be123c;
+    --color-danger-bg: rgb(225 29 72 / 15%);
+    --color-danger-border: rgb(251 113 133 / 30%);
+    --color-success: #5eead4;
+    --color-success-bg: rgb(20 184 166 / 14%);
+    --color-warning: #fcd34d;
+    --color-warning-bg: rgb(245 158 11 / 12%);
+    --color-warning-border: rgb(252 211 77 / 30%);
+    --color-focus: #818cf8;
+    --focus-halo: 0 0 0 4px rgb(129 140 248 / 30%);
+    --color-selection: rgb(129 140 248 / 35%);
+    --color-scrollbar: rgb(148 163 184 / 35%);
+    --color-backdrop: rgb(2 6 23 / 60%);
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 30%), 0 4px 16px rgb(0 0 0 / 24%);
+    --shadow-card-hover: 0 8px 24px rgb(0 0 0 / 40%);
+    --shadow-popover: 0 12px 32px rgb(0 0 0 / 45%);
+    --shadow-overlay: 0 24px 64px rgb(0 0 0 / 55%);
+    --skeleton-base: rgb(148 163 184 / 12%);
+    --skeleton-shine: rgb(255 255 255 / 6%);
+    --gradient-avatar: linear-gradient(135deg, #3730a3, #115e59);
+    --color-on-avatar: #e0e7ff;
+    --color-avatar-ring: rgb(255 255 255 / 8%);
+    --badge-purple-fg: #c4b5fd;
+    --badge-purple-bg: rgb(139 92 246 / 16%);
+    --badge-purple-border: rgb(139 92 246 / 30%);
+    --badge-blue-fg: #93c5fd;
+    --badge-blue-bg: rgb(59 130 246 / 16%);
+    --badge-blue-border: rgb(59 130 246 / 30%);
+    --badge-green-fg: #6ee7b7;
+    --badge-green-bg: rgb(16 185 129 / 14%);
+    --badge-green-border: rgb(16 185 129 / 28%);
+    --badge-orange-fg: #fdba74;
+    --badge-orange-bg: rgb(249 115 22 / 14%);
+    --badge-orange-border: rgb(249 115 22 / 28%);
+    --badge-rose-fg: #fda4af;
+    --badge-rose-bg: rgb(225 29 72 / 16%);
+    --badge-rose-border: rgb(225 29 72 / 30%);
+    --badge-neutral-fg: #cbd5e1;
+    --badge-neutral-bg: rgb(148 163 184 / 12%);
+    --badge-neutral-border: rgb(148 163 184 / 22%);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --gradient-page: linear-gradient(135deg, #0b1020 0%, #121a3a 50%, #0e1f2a 100%);
+  --glow-page:
+    radial-gradient(40rem 40rem at 8% -10%, rgb(99 102 241 / 18%), transparent 60%),
+    radial-gradient(36rem 36rem at 100% 110%, rgb(45 212 191 / 10%), transparent 60%);
+  --color-text: #e2e8f0;
+  --color-text-muted: #94a3b8;
+  --color-bg: #0b1020;
+  --color-surface: rgb(17 24 39 / 62%);
+  --color-surface-solid: #111827;
+  --color-surface-sunken: rgb(15 23 42 / 45%);
+  --color-surface-overlay: rgb(17 24 39 / 86%);
+  --color-glass-edge: rgb(255 255 255 / 7%);
+  --color-border: rgb(148 163 184 / 16%);
+  --color-border-input: #6b7a90;
+  --color-input-bg: rgb(15 23 42 / 45%);
+  --color-chip: #1e293b;
+  --color-hover: rgb(148 163 184 / 10%);
+  --color-button-bg: rgb(148 163 184 / 8%);
+  --color-button-hover: rgb(148 163 184 / 16%);
+  --shadow-primary: 0 1px 2px rgb(0 0 0 / 30%), 0 2px 10px rgb(79 70 229 / 25%);
+  --shadow-primary-hover: 0 6px 20px rgb(99 102 241 / 35%);
+  --color-primary: #818cf8;
+  --color-primary-hover: #a5b4fc;
+  --color-primary-subtle: rgb(99 102 241 / 18%);
+  --color-primary-border: rgb(129 140 248 / 40%);
+  --color-on-primary: #ffffff;
+  --color-link: #818cf8;
+  --color-accent: #2dd4bf;
+  --gradient-brand: linear-gradient(135deg, #a5b4fc, #5eead4);
+  --color-danger: #fb7185;
+  --color-danger-hover: #fda4af;
+  --color-danger-solid: #e11d48;
+  --color-danger-solid-hover: #be123c;
+  --color-danger-bg: rgb(225 29 72 / 15%);
+  --color-danger-border: rgb(251 113 133 / 30%);
+  --color-success: #5eead4;
+  --color-success-bg: rgb(20 184 166 / 14%);
+  --color-warning: #fcd34d;
+  --color-warning-bg: rgb(245 158 11 / 12%);
+  --color-warning-border: rgb(252 211 77 / 30%);
+  --color-focus: #818cf8;
+  --focus-halo: 0 0 0 4px rgb(129 140 248 / 30%);
+  --color-selection: rgb(129 140 248 / 35%);
+  --color-scrollbar: rgb(148 163 184 / 35%);
+  --color-backdrop: rgb(2 6 23 / 60%);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 30%), 0 4px 16px rgb(0 0 0 / 24%);
+  --shadow-card-hover: 0 8px 24px rgb(0 0 0 / 40%);
+  --shadow-popover: 0 12px 32px rgb(0 0 0 / 45%);
+  --shadow-overlay: 0 24px 64px rgb(0 0 0 / 55%);
+  --skeleton-base: rgb(148 163 184 / 12%);
+  --skeleton-shine: rgb(255 255 255 / 6%);
+  --gradient-avatar: linear-gradient(135deg, #3730a3, #115e59);
+  --color-on-avatar: #e0e7ff;
+  --color-avatar-ring: rgb(255 255 255 / 8%);
+  --badge-purple-fg: #c4b5fd;
+  --badge-purple-bg: rgb(139 92 246 / 16%);
+  --badge-purple-border: rgb(139 92 246 / 30%);
+  --badge-blue-fg: #93c5fd;
+  --badge-blue-bg: rgb(59 130 246 / 16%);
+  --badge-blue-border: rgb(59 130 246 / 30%);
+  --badge-green-fg: #6ee7b7;
+  --badge-green-bg: rgb(16 185 129 / 14%);
+  --badge-green-border: rgb(16 185 129 / 28%);
+  --badge-orange-fg: #fdba74;
+  --badge-orange-bg: rgb(249 115 22 / 14%);
+  --badge-orange-border: rgb(249 115 22 / 28%);
+  --badge-rose-fg: #fda4af;
+  --badge-rose-bg: rgb(225 29 72 / 16%);
+  --badge-rose-border: rgb(225 29 72 / 30%);
+  --badge-neutral-fg: #cbd5e1;
+  --badge-neutral-bg: rgb(148 163 184 / 12%);
+  --badge-neutral-border: rgb(148 163 184 / 22%);
+}
+
+/*
+ * No backdrop-filter in this browser: solid surfaces, so text never sits on see-through glass.
+ * (The repeated :root outranks both theme blocks; the solid color follows the theme.)
+ */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root:root:root {
+    --color-surface: var(--color-surface-solid);
+    --color-surface-overlay: var(--color-surface-solid);
+  }
+}
+
+/* People who ask for less transparency get solid surfaces and no blur. */
+@media (prefers-reduced-transparency: reduce) {
+  :root:root:root {
+    --color-surface: var(--color-surface-solid);
+    --color-surface-overlay: var(--color-surface-solid);
+    --glass-blur: none;
+    --backdrop-blur: none;
+  }
+}
+
+/*
+ * The gradient is on <body> and <html> has no background of its own, so it is propagated to the
+ * whole canvas: it covers the viewport at any scroll position. The glows are a fixed layer
+ * behind all content (z-index -1 in the root stacking context; body must not create one).
+ */
+body {
+  min-height: 100vh;
+  margin: 0;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  background-image: var(--gradient-page);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  content: '';
+  pointer-events: none;
+  background-image: var(--glow-page);
+}
+
+::selection {
+  background-color: var(--color-selection);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  font-size: 1.75rem;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  font-size: 1.25rem;
+  letter-spacing: -0.015em;
+}
+
+h3 {
+  font-size: 1.0625rem;
+}
+
+h4 {
+  font-size: 1rem;
+}
+
+a {
+  color: var(--color-link);
+  text-underline-offset: 0.15em;
+}
+
+/* A solid ring plus a soft halo. Rules that remove the ring must remove the halo too. */
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  box-shadow: var(--focus-halo);
+}
+
+/* No animation or smooth movement for people who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Menus and panels that drop down from their button. */
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.25rem);
+  }
+}
+
+/* "Skip to main content": hidden until it receives keyboard focus. */
+.skip-link {
+  position: absolute;
+  top: -4rem;
+  left: 1rem;
+  z-index: 400;
+  padding: 0.625rem 1.125rem;
+  font-weight: 600;
+  color: var(--color-link);
+  background-color: var(--color-surface-solid);
+  border: 2px solid var(--color-focus);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-popover);
+}
+
+.skip-link:focus {
+  top: 0.75rem;
+}
+
+/* App shell: a slim floating glass bar, sticky at the top */
+
+.app-header {
+  position: sticky;
+  top: 0.75rem;
+  z-index: 50;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 0.75rem 1rem 0;
+  padding: 0.5rem 0.75rem 0.5rem 1.25rem;
+  background-color: var(--color-surface);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--color-glass-edge);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.app-header__nav {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.app-header__brand {
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+/* The brand name in gradient ink, where text can be clipped to a background. */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .app-header__brand {
+    color: transparent;
+    background-image: var(--gradient-brand);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+}
+
+.app-header__end {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.app-main {
+  padding: 2rem 1.5rem 3rem;
+}
+
+/* Focused only to move the reading position (skip link, a removed element): no ring around the page. */
+.app-main:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+/* Tablets and smaller: tighter spacing, so the content keeps its width. */
+@media (max-width: 48rem) {
+  .app-header {
+    top: 0.5rem;
+    margin: 0.5rem 0.5rem 0;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .app-main {
+    padding: 1.25rem 1rem 2rem;
+  }
+}
+
+/* Phones: the header may wrap to two rows, so it scrolls away instead of covering the page. */
+@media (max-width: 40rem) {
+  :root {
+    scroll-padding-top: 0;
+  }
+
+  .app-header {
+    position: static;
+  }
+}
+
+/* Theme toggle in the header */
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  color: var(--color-text-muted);
+  background-color: var(--color-button-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition:
+    color var(--duration) ease,
+    background-color var(--duration) ease;
+}
+
+.theme-toggle:hover {
+  color: var(--color-text);
+  background-color: var(--color-hover);
+}
+
+.api-status {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+/* Buttons */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  /* As tall as a text input, so they line up in a row. */
+  padding: 0.5625rem 1.125rem;
+  font: inherit;
+  font-weight: 500;
+  color: var(--color-text);
+  background-color: var(--color-button-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition:
+    color var(--duration) ease,
+    background-color var(--duration) ease,
+    border-color var(--duration) ease,
+    box-shadow var(--duration) ease;
+}
+
+.button:hover:not(:disabled) {
+  background-color: var(--color-button-hover);
+  border-color: var(--color-primary-border);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.button--primary {
+  color: var(--color-on-primary);
+  background-color: var(--color-primary-fill);
+  background-image: var(--gradient-primary);
+  /* The gradient runs under the (transparent) border too, without a seam. */
+  background-origin: border-box;
+  border-color: transparent;
+  box-shadow: var(--shadow-primary);
+}
+
+.button--primary:hover:not(:disabled) {
+  background-color: var(--color-primary-fill);
+  background-image: var(--gradient-primary-hover);
+  border-color: transparent;
+  box-shadow: var(--shadow-primary-hover);
+}
+
+/* Soft rose at rest, solid rose on hover. */
+.button--danger {
+  color: var(--color-danger);
+  background-color: var(--color-danger-bg);
+  border-color: var(--color-danger-border);
+}
+
+.button--danger:hover:not(:disabled) {
+  color: var(--color-on-primary);
+  background-color: var(--color-danger-solid);
+  border-color: var(--color-danger-solid);
+}
+
+.button--small {
+  padding: 0.3125rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+/* Form fields */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.field__label {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.field__input {
+  padding: 0.5625rem 0.875rem;
+  font: inherit;
+  color: inherit;
+  background-color: var(--color-input-bg);
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius);
+  transition:
+    border-color var(--duration) ease,
+    background-color var(--duration) ease,
+    box-shadow var(--duration) ease;
+}
+
+.field__input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+.field__input:focus-visible {
+  outline-offset: 1px;
+  background-color: var(--color-surface-solid);
+  border-color: var(--color-focus);
+}
+
+/* The open list of a select: solid, in the theme's colors. */
+.field__input option {
+  color: var(--color-text);
+  background-color: var(--color-surface-solid);
+}
+
+.field__input[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.field__hint,
+.field__error {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.field__hint {
+  color: var(--color-text-muted);
+}
+
+.field__error {
+  color: var(--color-danger);
+}
+
+/* Messages */
+
+.alert {
+  padding: 0.75rem 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+}
+
+.alert--error {
+  color: var(--color-danger);
+  background-color: var(--color-danger-bg);
+  border-color: var(--color-danger-border);
+}
+
+.status-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 3rem 1rem;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.status-message p {
+  margin: 0;
+}
+
+.status-message--error {
+  color: var(--color-danger);
+}
+
+/* In narrow places (sidebar, menus): left-aligned and small. */
+.status-message--compact {
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+  text-align: left;
+}
+
+.notice {
+  margin: 0;
+  padding: 0.625rem 0.875rem;
+  color: var(--color-success);
+  background-color: var(--color-success-bg);
+  border-radius: var(--radius);
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 1.75rem 1.5rem;
+  color: var(--color-text-muted);
+  background-color: var(--color-surface);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.empty-state p {
+  margin: 0;
+}
+
+.empty-state__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* Utilities */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Pages */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  max-width: 64rem;
+  margin: 0 auto;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.page-header h1 {
+  margin: 0;
+}
+
+/* Forms laid out in a row (settings) or a column (dialogs) */
+
+.stack-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+}
+
+.inline-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.inline-form__title {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.inline-form__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.inline-form__row > .field {
+  flex: 1 1 14rem;
+}
+
+/* The button lines up with the inputs, below their labels (label line + field gap). */
+.inline-form__row > .button {
+  margin-top: 1.6875rem;
+}
+
+.details {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.details div {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.details dt {
+  min-width: 6rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.details dd {
+  margin: 0;
+}
+
+/* Role badge */
+
+.role-badge {
+  display: inline-block;
+  padding: 0.0625rem 0.5625rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+}
+
+.role-badge--owner {
+  color: var(--badge-purple-fg);
+  background-color: var(--badge-purple-bg);
+  border-color: var(--badge-purple-border);
+}
+
+.role-badge--admin {
+  color: var(--badge-blue-fg);
+  background-color: var(--badge-blue-bg);
+  border-color: var(--badge-blue-border);
+}
+
+.role-badge--member {
+  color: var(--badge-green-fg);
+  background-color: var(--badge-green-bg);
+  border-color: var(--badge-green-border);
+}
+
+.role-badge--viewer {
+  color: var(--badge-neutral-fg);
+  background-color: var(--badge-neutral-bg);
+  border-color: var(--badge-neutral-border);
+}
+
+/* Modal dialog: frosted glass over a dimmed, blurred page */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 10vh 1rem 1rem;
+  overflow-y: auto;
+  background-color: var(--color-backdrop);
+  -webkit-backdrop-filter: var(--backdrop-blur);
+  backdrop-filter: var(--backdrop-blur);
+  animation: fade-in var(--duration) ease-out;
+}
+
+.modal {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 28rem;
+  padding: 1.75rem;
+  background-color: var(--color-surface-overlay);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--color-glass-edge);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-overlay);
+  animation: modal-in 200ms ease-out;
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.98);
+  }
+}
+
+.modal__title {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.modal__body p {
+  margin: 0;
+}
+
+.modal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+/* Wider pages (project layout with its sidebar and, later, the board) */
+
+.page--wide {
+  max-width: 90rem;
+}
+
+/* Multi-line inputs */
+
+.field__textarea {
+  min-height: 5rem;
+  resize: vertical;
+}
+
+/* A checkbox with its label on the right */
+
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.9375rem;
+}
+
+.checkbox input {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--color-primary-fill);
+}
+
+/* Section heading with actions on the right */
+
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+.section-header h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.section-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Breadcrumbs: Workspaces / Acme / Website */
+
+.breadcrumbs__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  font-size: 0.875rem;
+  list-style: none;
+}
+
+.breadcrumbs__item {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.breadcrumbs__item a {
+  text-decoration: none;
+}
+
+.breadcrumbs__item a:hover {
+  text-decoration: underline;
+}
+
+.breadcrumbs__item + .breadcrumbs__item::before {
+  margin: 0 0.5rem;
+  color: var(--color-text-muted);
+  content: '/';
+}
+
+.breadcrumbs__item [aria-current='page'] {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Informational banner (e.g. "this project is archived") */
+
+.banner {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  color: var(--color-warning);
+  background-color: var(--color-warning-bg);
+  border: 1px solid var(--color-warning-border);
+  border-radius: var(--radius);
+}
+
+/* Small neutral status label (e.g. "Archived") */
+
+.status-badge {
+  display: inline-block;
+  padding: 0.0625rem 0.5625rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--color-warning);
+  background-color: var(--color-warning-bg);
+  border: 1px solid var(--color-warning-border);
+  border-radius: var(--radius-full);
+}
+
+.notice:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+/* Header links (My tasks) */
+
+.app-header__link {
+  padding: 0.375rem 0.75rem;
+  font-weight: 500;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius);
+  transition:
+    color var(--duration) ease,
+    background-color var(--duration) ease;
+}
+
+.app-header__link:hover {
+  background-color: var(--color-hover);
+}
+
+.app-header__link[aria-current='page'] {
+  color: var(--color-link);
+  background-color: var(--color-primary-subtle);
+}
+
+/* Modal as a drawer: a full-height glass panel on the right, rounded on its inner edge */
+
+.modal-backdrop--drawer {
+  justify-content: flex-end;
+  padding: 0;
+}
+
+.modal--drawer {
+  position: relative;
+  max-width: 36rem;
+  min-height: 100%;
+  border-width: 0 0 0 1px;
+  border-radius: var(--radius-xl) 0 0 var(--radius-xl);
+  overflow-y: auto;
+  animation: drawer-in 200ms ease-out;
+}
+
+@keyframes drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(1.5rem);
+  }
+}
+
+/* Narrow screens: the drawer takes the full width, with less padding and square edges. */
+@media (max-width: 40rem) {
+  .modal--drawer {
+    padding: 1rem;
+    border-radius: 0;
+  }
+}
+
+/* Avatar: a person's initials in a circle (components/Avatar.tsx) */
+
+.avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-on-avatar);
+  background-color: var(--color-primary-subtle);
+  background-image: var(--gradient-avatar);
+  border-radius: var(--radius-full);
+  box-shadow: inset 0 0 0 1px var(--color-avatar-ring);
+}
+
+.avatar--small {
+  width: 1.5rem;
+  height: 1.5rem;
+  font-size: 0.625rem;
+}
+
+/* Tabs (components/Tabs.tsx): an accent underline on the selected tab */
+
+.tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.tabs__list {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tabs__tab {
+  /* The selected underline sits on the list's hairline. */
+  margin-bottom: -1px;
+  padding: 0.5rem 0.875rem;
+  font: inherit;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  cursor: pointer;
+  transition:
+    color var(--duration) ease,
+    background-color var(--duration) ease,
+    border-color var(--duration) ease;
+}
+
+.tabs__tab:hover {
+  color: var(--color-text);
+  background-color: var(--color-hover);
+}
+
+.tabs__tab[aria-selected='true'] {
+  font-weight: 600;
+  color: var(--color-text);
+  border-bottom-color: var(--color-accent);
+}
+
+.tabs__panel:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.tabs__panel:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  box-shadow: var(--focus-halo);
+}
+
+/* Toasts (components/ToastProvider.tsx): bottom right, newest last */
+
+.toasts {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: min(24rem, calc(100vw - 2rem));
+  /* Clicks between the toasts go through to the page. */
+  pointer-events: none;
+}
+
+.toasts__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.toast {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.75rem;
+  padding: 0.75rem 0.75rem 0.75rem 0.875rem;
+  color: var(--color-text);
+  background-color: var(--color-surface-overlay);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--color-glass-edge);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-popover);
+  pointer-events: auto;
+  animation: toast-in 180ms ease-out;
+}
+
+/* The tone shows in the icon: a soft colored circle with a symbol. */
+.toast__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin-top: 0.0625rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-success);
+  background-color: var(--color-success-bg);
+  border-radius: var(--radius-full);
+}
+
+.toast--error .toast__icon {
+  color: var(--color-danger);
+  background-color: var(--color-danger-bg);
+}
+
+.toast--info .toast__icon {
+  color: var(--color-link);
+  background-color: var(--color-primary-subtle);
+}
+
+.toast__message {
+  margin: 0;
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+.toast__dismiss {
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: -0.25rem -0.25rem 0 0;
+  padding: 0;
+  font: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--color-text-muted);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition:
+    color var(--duration) ease,
+    background-color var(--duration) ease;
+}
+
+.toast__dismiss:hover {
+  color: var(--color-text);
+  background-color: var(--color-hover);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+/* Skeleton loaders (components/Skeleton.tsx) */
+
+.skeleton {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 1rem;
+  overflow: hidden;
+  background-color: var(--skeleton-base);
+  border-radius: var(--radius-sm);
+}
+
+.skeleton--round {
+  flex: none;
+  border-radius: 50%;
+}
+
+.skeleton::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: linear-gradient(90deg, transparent, var(--skeleton-shine), transparent);
+  transform: translateX(-100%);
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes skeleton-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* The shimmer is decoration: none at all for people who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    display: none;
+  }
+}
+
+.loading-skeleton__shapes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.card-grid-skeleton ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skeleton-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  min-height: 6.5rem;
+  padding: 1.25rem;
+  background-color: var(--color-surface);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--color-glass-edge);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.skeleton-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skeleton-list__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+}
+
+.skeleton-list__lines {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+/* Error page shown when a page crashes (components/ErrorFallback.tsx) */
+
+.error-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  max-width: 40rem;
+  margin: 2rem auto;
+  padding: 2.25rem;
+  background-color: var(--color-surface);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--color-glass-edge);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
+}
+
+.error-fallback h1,
+.error-fallback p {
+  margin: 0;
+}
+
+.error-fallback__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Thin, quiet scrollbars on the areas that scroll sideways. */
+.board,
+.table-scroll,
+.task-table__wrapper,
+.workspace__nav {
+  scrollbar-color: var(--color-scrollbar) transparent;
+  scrollbar-width: thin;
+}

@@ -1,0 +1,120 @@
+/* Login and register pages */
+
+/* A large glass panel centered on the gradient. */
+.auth-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-width: 26rem;
+  margin: 3rem auto;
+  padding: 2.25rem;
+  background-color: var(--color-surface);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--color-glass-edge);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
+}
+
+.auth-card__title {
+  margin: 0;
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+}
+
+.auth-card__footer {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+}
+
+/* Header user menu */
+
+.user-menu {
+  position: relative;
+}
+
+/* Avatar and name in a pill. */
+.user-menu__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.1875rem 0.75rem 0.1875rem 0.1875rem;
+  font: inherit;
+  font-weight: 500;
+  color: inherit;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition:
+    background-color var(--duration) ease,
+    border-color var(--duration) ease;
+}
+
+.user-menu__toggle:hover,
+.user-menu__toggle[aria-expanded='true'] {
+  background-color: var(--color-hover);
+  border-color: var(--color-border);
+}
+
+/* A glass menu. More opaque than panels: it covers the page (and the header's own glass). */
+.user-menu__panel {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 15rem;
+  padding: 1rem;
+  background-color: var(--color-surface-overlay);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-popover);
+  animation: popover-in var(--duration) ease-out;
+}
+
+.user-menu__panel[hidden] {
+  display: none;
+}
+
+.user-menu__identity {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.user-menu__email {
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 30rem) {
+  .user-menu__name {
+    display: none;
+  }
+
+  /* Only the avatar is left: an even ring around it. */
+  .user-menu__toggle {
+    padding: 0.1875rem;
+  }
+}
+
+@media (max-width: 30rem) {
+  .auth-card {
+    margin: 1.5rem auto;
+    padding: 1.25rem;
+    border-radius: var(--radius-lg);
+  }
+}
